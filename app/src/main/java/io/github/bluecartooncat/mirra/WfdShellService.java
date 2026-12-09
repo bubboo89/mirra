@@ -58,7 +58,8 @@ public class WfdShellService extends Binder {
         if (channel != null) return;
         if (Process.myUid() != 2000 && Process.myUid() != 0)
             throw new SecurityException("Shizuku is not running as shell/root (UID " + Process.myUid() + ")");
-        shellContext = context.createPackageContext("com.android.shell", Context.CONTEXT_IGNORE_SECURITY);
+        shellContext = new ShellContext(
+        context.createPackageContext("com.android.shell", Context.CONTEXT_IGNORE_SECURITY));
         if (shellContext.checkSelfPermission("android.permission.CONFIGURE_WIFI_DISPLAY")
                 != PackageManager.PERMISSION_GRANTED)
             throw new SecurityException("Shell lacks CONFIGURE_WIFI_DISPLAY");
@@ -88,4 +89,12 @@ public class WfdShellService extends Binder {
         latch.await(8, TimeUnit.SECONDS);
         return "WFD " + (enabled ? "enable" : "disable") + ": " + answer.get();
     }
+    private static class ShellContext extends android.content.ContextWrapper {
+    ShellContext(Context base) { super(base); }
+
+    // metodo @hide: niente @Override, deve restare così
+    public String getOpPackageName() {
+        return "com.android.shell";
+    }
+}
 }
